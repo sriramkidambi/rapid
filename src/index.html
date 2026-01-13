@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;">
+  <title>Rapid Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Drag region for window -->
+    <div class="drag-region"></div>
+
+    <!-- Ambient background -->
+    <div class="ambient-bg">
+      <div class="gradient-orb orb-1"></div>
+      <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Grain overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo">
+          <span class="logo-icon">◉</span>
+          <span class="logo-text">Rapid</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn settings-toggle" aria-label="Settings" title="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Reading Display -->
+      <section class="reading-section">
+        <!-- Welcome State -->
+        <div class="welcome-state" id="welcomeState">
+          <div class="welcome-content">
+            <div class="welcome-icon">
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <path d="M8 12C8 9.79086 9.79086 8 12 8H52C54.2091 8 56 9.79086 56 12V52C56 54.2091 54.2091 56 52 56H12C9.79086 56 8 54.2091 8 52V12Z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M16 20H48M16 28H40M16 36H44M16 44H36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h1 class="welcome-title">Speed Read Anything</h1>
+            <p class="welcome-subtitle">Load a text file or paste content to begin</p>
+            <div class="welcome-actions">
+              <button class="btn btn-primary" id="loadFileBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14,2 14,8 20,8"/>
+                </svg>
+                Open File
+              </button>
+              <button class="btn btn-secondary" id="pasteBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  <rect x="8" y="2" width="8" height="4" rx="1"/>
+                </svg>
+                Paste Text
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reading State -->
+        <div class="reading-state hidden" id="readingState">
+          <!-- Word Display -->
+          <div class="word-display-container">
+            <div class="word-frame">
+              <div class="focus-line"></div>
+              <div class="word-display" id="wordDisplay">
+                <span class="word-before"></span>
+                <span class="word-focus"></span>
+                <span class="word-after"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-info">
+              <span class="progress-text" id="progressText">0 / 0 words</span>
+              <span class="wpm-display" id="wpmDisplay">250 WPM</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls -->
+      <section class="controls-section hidden" id="controlsSection">
+        <div class="controls-glass">
+          <!-- Playback Controls -->
+          <div class="playback-controls">
+            <button class="control-btn" id="restartBtn" title="Restart">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 4v6h6M23 20v-6h-6"/>
+                <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+              </svg>
+            </button>
+
+            <button class="play-btn" id="playPauseBtn">
+              <svg class="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5,3 19,12 5,21"/>
+              </svg>
+              <svg class="pause-icon hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+
+            <button class="control-btn" id="skipBtn" title="Skip 10 words">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polygon points="5,4 15,12 5,20" fill="currentColor"/>
+                <line x1="19" y1="5" x2="19" y2="19"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- WPM Control -->
+          <div class="wpm-control">
+            <label class="control-label">Speed</label>
+            <div class="slider-container">
+              <input type="range" id="wpmSlider" min="100" max="1000" value="250" step="25">
+              <div class="slider-track">
+                <div class="slider-fill" id="sliderFill"></div>
+              </div>
+            </div>
+            <span class="slider-value" id="wpmValue">250</span>
+          </div>
+
+          <!-- Mode Toggle -->
+          <div class="mode-control">
+            <label class="control-label">Mode</label>
+            <div class="mode-toggle">
+              <button class="mode-btn active" data-mode="fixed">Fixed</button>
+              <button class="mode-btn" data-mode="progressive">Progressive</button>
+            </div>
+          </div>
+
+          <!-- New Text -->
+          <button class="new-text-btn" id="newTextBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            New
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings Panel -->
+    <aside class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <h2>Settings</h2>
+        <button class="icon-btn close-settings" id="closeSettings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-content">
+        <!-- Theme -->
+        <div class="setting-group">
+          <label class="setting-label">Theme</label>
+          <div class="theme-toggle">
+            <button class="theme-btn" data-theme="dark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+              Dark
+            </button>
+            <button class="theme-btn" data-theme="light">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+              </svg>
+              Light
+            </button>
+            <button class="theme-btn active" data-theme="system">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+              System
+            </button>
+          </div>
+        </div>
+
+        <!-- Font Size -->
+        <div class="setting-group">
+          <label class="setting-label">Font Size</label>
+          <div class="font-size-control">
+            <button class="font-btn" data-size="small">A</button>
+            <button class="font-btn active" data-size="medium">A</button>
+            <button class="font-btn" data-size="large">A</button>
+          </div>
+        </div>
+
+        <!-- Progressive Settings -->
+        <div class="setting-group">
+          <label class="setting-label">Progressive Mode</label>
+          <div class="progressive-settings">
+            <div class="setting-row">
+              <span>Increase every</span>
+              <select id="progressiveInterval">
+                <option value="50">50 words</option>
+                <option value="100" selected>100 words</option>
+                <option value="200">200 words</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Increase by</span>
+              <select id="progressiveIncrement">
+                <option value="10">10 WPM</option>
+                <option value="25" selected>25 WPM</option>
+                <option value="50">50 WPM</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Max speed</span>
+              <select id="progressiveMax">
+                <option value="500">500 WPM</option>
+                <option value="750">750 WPM</option>
+                <option value="1000" selected>1000 WPM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div class="setting-group">
+          <label class="setting-label">Shortcuts</label>
+          <div class="shortcuts-list">
+            <div class="shortcut">
+              <kbd>Space</kbd>
+              <span>Play / Pause</span>
+            </div>
+            <div class="shortcut">
+              <kbd>←</kbd>
+              <span>Slower</span>
+            </div>
+            <div class="shortcut">
+              <kbd>→</kbd>
+              <span>Faster</span>
+            </div>
+            <div class="shortcut">
+              <kbd>R</kbd>
+              <span>Restart</span>
+            </div>
+            <div class="shortcut">
+              <kbd>⌘O</kbd>
+              <span>Open File</span>
+            </div>
+            <div class="shortcut">
+              <kbd>⌘V</kbd>
+              <span>Paste</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="setting-group about-section">
+          <label class="setting-label">About</label>
+          <div class="about-content">
+            <p class="about-description">
+              A simple RSVP <span class="about-hint">(Rapid Serial Visual Presentation)</span> reader app that helps you read text content much faster.
+            </p>
+            <div class="about-credits">
+              <span>Made by</span>
+              <a href="https://github.com/sriramkidambi" target="_blank" rel="noopener">Sriram</a>
+            </div>
+            <a href="https://github.com/sriramkidambi/rapid" target="_blank" rel="noopener" class="about-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+              </svg>
+              View Source Code
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Paste Modal -->
+    <div class="modal-overlay hidden" id="pasteModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Paste Text</h3>
+          <button class="icon-btn" id="closeModal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <textarea id="pasteArea" placeholder="Paste or type your text here..."></textarea>
+          <div class="word-count">
+            <span id="pasteWordCount">0 words</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="cancelPaste">Cancel</button>
+          <button class="btn btn-primary" id="confirmPaste">Start Reading</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
